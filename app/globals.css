@@ -1,0 +1,293 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+
+  --font-display: "Zen Maru Gothic", system-ui, sans-serif;
+  --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+
+  --wood: #2b211a;
+  --wood-deep: #1f1813;
+  --paper: #efe6d4;
+  --paper-edge: #e2d6bd;
+  --paper-ink: #3a2c22;
+  --paper-ink-soft: #6f5b49;
+  --paper-soft: #6f5b49;
+  --player: #6366f1;
+  --player-strong: #5b54d6;
+  --player-soft: #818cf8;
+  --profit: #10b981;
+  /* 文字用は紙地でWCAG AAを満たすよう濃いめ。ゲージ塗りは鮮やかな DEFAULT を使う */
+  --profit-ink: #0a6e54;
+  --loss: #fb7185;
+  --loss-ink: #c80f3c;
+  --rival-discounter: #c2703a;
+  --rival-ad: #3a8f86;
+  --rival-steady: #9a8f7d;
+  --brass: #b08d57;
+  --brass-bright: #c98a3b;
+  --brass-deep: #8a5a2b;
+  --chalkboard: #243029;
+  --chalk: #eef3ec;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  color: var(--paper-ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* テーブル天板（木目）＋ランプの暖かい光 */
+  background-color: var(--wood);
+  background-image:
+    radial-gradient(120% 80% at 50% -10%, rgba(176, 141, 87, 0.16), transparent 60%),
+    repeating-linear-gradient(101deg, var(--wood) 0 7px, var(--wood-deep) 7px 8px);
+  background-attachment: fixed;
+}
+
+/* 紙目ノイズ（薄く）
+   position は @layer components に置き、sticky/fixed などの位置ユーティリティに負けるようにする */
+@layer components {
+  .paper-grain {
+    position: relative;
+  }
+}
+.paper-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 数字は等幅（お金） */
+.tnum {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.01em;
+}
+
+/* 見出しは丸ゴシック */
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+/* フォーカスを必ず見せる */
+:focus-visible {
+  outline: 2.5px solid var(--player);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ---- 部品 ---- */
+
+/* ボード（クラフト紙の大枠） */
+.board {
+  background-color: var(--paper);
+  border-radius: 24px;
+  border: 1px solid var(--paper-edge);
+  box-shadow:
+    0 2px 0 var(--paper-edge),
+    0 18px 40px -22px rgba(0, 0, 0, 0.7);
+}
+
+/* 厚紙カード */
+.paper-card {
+  background-color: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 18px;
+  box-shadow:
+    0 2px 0 var(--paper-edge),
+    0 8px 18px -10px rgba(43, 33, 26, 0.55);
+}
+
+/* 真鍮の枠 */
+.brass-frame {
+  box-shadow:
+    0 0 0 2px var(--brass),
+    0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* 自店ハイライト */
+.player-frame {
+  box-shadow:
+    0 0 0 2px var(--player),
+    0 6px 16px -8px rgba(99, 102, 241, 0.5);
+}
+
+/* 黒板パネル */
+.chalkboard {
+  background-color: var(--chalkboard);
+  color: var(--chalk);
+  border-radius: 16px;
+  border: 3px solid #3a2c22;
+  box-shadow:
+    inset 0 0 40px rgba(0, 0, 0, 0.45),
+    0 8px 18px -10px rgba(0, 0, 0, 0.6);
+}
+.chalkboard::after {
+  /* チョークの粉っぽさ */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.9) 0.5px, transparent 0.6px);
+  background-size: 7px 7px;
+}
+
+/* 手書き値札 */
+.tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  background: #fff8ec;
+  border: 1px dashed var(--brass-deep);
+  border-radius: 6px;
+  padding: 2px 8px;
+  box-shadow: 0 1px 0 var(--paper-edge);
+}
+
+/* 付箋（学びの一文） */
+.sticky-note {
+  background: #fff6c9;
+  color: #4a3b1f;
+  border-radius: 4px;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.5);
+}
+
+/* 物理ボタン共通（沈み込み） */
+.btn-physical {
+  transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.15s ease;
+}
+.btn-physical:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 3px 0 rgba(43, 33, 26, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* スタンプ確定ボタン */
+.stamp-btn {
+  background: linear-gradient(180deg, var(--player-soft), var(--player-strong));
+  color: #fff;
+  border-radius: 16px;
+  box-shadow:
+    0 4px 0 var(--player-strong),
+    0 10px 20px -10px rgba(91, 84, 214, 0.7);
+}
+.stamp-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--player-strong);
+}
+
+/* 木札ボタン */
+.wood-btn {
+  background: linear-gradient(180deg, #6b513a, #4a3526);
+  color: #f3e7d4;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #36251a, 0 8px 16px -10px rgba(0, 0, 0, 0.7);
+}
+
+/* 真鍮プレート */
+.brass-plate {
+  background: linear-gradient(180deg, #d8b27a, #b08d57 55%, #8a5a2b);
+  color: #2b1d0c;
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 10px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- 真鍮コマのスライダー ---- */
+.knob {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.knob::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brass) 0%, var(--paper-edge) 100%);
+  border: 1px solid var(--paper-edge);
+}
+.knob::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brass) 0%, var(--paper-edge) 100%);
+  border: 1px solid var(--paper-edge);
+}
+.knob::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #e6c894, var(--brass) 55%, var(--brass-deep));
+  border: 1.5px solid #5e3f1c;
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  transition: transform 0.08s ease;
+}
+.knob::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #e6c894, var(--brass) 55%, var(--brass-deep));
+  border: 1.5px solid #5e3f1c;
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+.knob:active::-webkit-slider-thumb {
+  transform: scale(0.94);
+}
+.knob.knob-loss::-webkit-slider-thumb {
+  background: radial-gradient(circle at 35% 30%, #ffd0d8, var(--loss) 55%, var(--loss-ink));
+  border-color: var(--loss-ink);
+}
+.knob.knob-loss::-moz-range-thumb {
+  background: radial-gradient(circle at 35% 30%, #ffd0d8, var(--loss) 55%, var(--loss-ink));
+  border-color: var(--loss-ink);
+}
+
+/* ゴム印 */
+.ink-stamp {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  border: 4px solid currentColor;
+  border-radius: 12px;
+  padding: 6px 16px;
+  text-transform: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25) inset;
+  opacity: 0.92;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* アプリ内CALMトグル：物理ボタン/ツマミのCSSトランジションも止める */
+[data-calm="1"] .btn-physical,
+[data-calm="1"] .knob::-webkit-slider-thumb,
+[data-calm="1"] .knob {
+  transition: none !important;
+}
